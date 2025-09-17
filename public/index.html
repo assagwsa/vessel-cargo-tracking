@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vessel Cargo Tracking System - Multiuser</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .form-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .form-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin-right: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        }
+
+        .cargo-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 12px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .cargo-table th,
+        .cargo-table td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .cargo-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .vessel-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-weight: 600;
+        }
+
+        .vessel-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .total-row {
+            background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+            font-weight: 600;
+        }
+
+        .vessel-group {
+            margin-bottom: 20px;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 6px 12px;
+            font-size: 11px;
+            margin-right: 5px;
+            border-radius: 4px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: #6c757d;
+            font-style: italic;
+            font-size: 16px;
+        }
+
+        .search-section {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .search-vessel-select {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #2196f3;
+            border-radius: 6px;
+            background-color: white;
+        }
+
+        .search-results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #495057;
+            font-size: 24px;
+        }
+
+        .auth-form input {
+            padding: 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .auth-toggle a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-toggle a:hover {
+            text-decoration: underline;
+        }
+
+        .status-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+            margin: 10px;
+        }
+
+        .status-upcoming {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+
+        .status-running {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+        }
+
+        .status-completed {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .cargo-table {
+                font-size: 10px;
+            }
+            
+            .cargo-table th,
+            .cargo-table td {
+                padding: 4px;
+            }
+
+            .user-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media print {
+            .form-section, .user-section, .search-section {
+                display: none;
+            }
+            
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+        }
+    </style>
+    <!-- SheetJS library for enhanced Excel export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <!-- Authentication Section -->
+    <div id="authSection" class="auth-container">
+        <form id="authForm" class="auth-form">
+            <h2 id="authTitle">🚢 Login to Vessel Cargo Tracker</h2>
+            <input type="text" id="authUsername" placeholder="Username" required>
+            <input type="password" id="authPassword" placeholder="Password" required>
+            <button type="submit" class="btn btn-success" id="authSubmit">Login</button>
+            <div class="auth-toggle">
+                <span id="authToggleText">Don't have an account? </span>
+                <a id="authToggleLink">Register here</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="container" style="display: none;">
+        <h1>🚢 Vessel Cargo Tracking System</h1>
+        
+        <!-- User Section -->
+        <div class="user-section">
+            <div class="user-info">
+                <strong>👤 Welcome, <span id="currentUser"></span></strong>
+                <span style="color: #6c757d;">| Multiuser System</span>
+            </div>
+            <button type="button" class="btn btn-danger" id="logoutBtn">Logout</button>
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button type="button" class="btn" id="addNewVesselBtn2" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                ➕ Add New Vessel
+            </button>
+            <button type="button" class="btn" id="searchVesselBtn" style="background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%); margin-left: 10px;">
+                🔍 Search Vessel
+            </button>
+            <button type="button" class="btn" id="exportBtn" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); margin-left: 10px;">
+                📊 Export to Excel
+            </button>
+        </div>
+
+        <!-- Search Vessel Section -->
+        <div class="search-section" id="searchSection" style="display: none;">
+            <div class="form-title">🔍 Search Vessel</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vesselSearchSelect">Select Vessel to View:</label>
+                    <select id="vesselSearchSelect" class="search-vessel-select">
+                        <option value="">-- Select a Vessel --</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top: 15px;">
+                <button type="button" class="btn btn-success" id="showSelectedVesselBtn">Show Selected Vessel</button>
+                <button type="button" class="btn" id="clearSearchBtn">Clear Search</button>
+                <button type="button" class="btn btn-warning" id="exportSearchBtn">Export Search Results</button>
+            </div>
+            <div id="searchResults" class="search-results" style="display: none;">
+                <div class="form-title">Search Results</div>
+                <div id="searchResultsContent"></div>
+            </div>
+        </div>
+        
+        <!-- Vessel Selection Section -->
+        <div class="form-section" id="vesselSelectionSection" style="display: none;">
+            <div class="form-title">Select Vessel for Cargo Entry</div>
+            <div id="existingVessels" style="margin-bottom: 15px;">
+                <!-- Existing vessel buttons will be populated here -->
+            </div>
+            <div style="text-align: center; border-top: 1px solid #ddd; padding-top: 15px;">
+                <button type="button" class="btn" id="addNewVesselBtn" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">
+                    ➕ Add New Vessel
+                </button>
+            </div>
+        </div>
+
+        <!-- Vessel Information Form -->
+        <div class="form-section" id="vesselSection" style="display: none;">
+            <div class="form-title">New Vessel Information</div>
+            <form id="vesselForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vesselName">Vessel Name *</label>
+                        <input type="text" id="vesselName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eta">ETA</label>
+                        <input type="date" id="eta">
+                    </div>
+                    <div class="form-group">
+                        <label for="agent">Agent</label>
+                        <input type="text" id="agent">
+                    </div>
+                    <div class="form-group">
+                        <label for="doc">DOC</label>
+                        <input type="date" id="doc">
+                    </div>
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button type="submit" class="btn btn-success">Set Vessel Information</button>
+                    <button type="button" class="btn" id="clearVesselBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Cargo Information Form -->
+        <div class="form-section" id="cargoSection" style="display: none;">
+            <div class="form-title">Add Cargo Entry for: <span id="currentVesselDisplay"></span></div>
+            <form id="cargoForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="importerName">Importer Name *</label>
+                        <input type="text" id="importerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="blNo">B/L No. *</label>
+                        <input type="text" id="blNo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="blDate">B/L Date *</label>
+                        <input type="date" id="blDate" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pol">POL *</label>
+                        <input type="text" id="pol" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="noPkgs">No of Pkgs *</label>
+                        <input type="number" id="noPkgs" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="grossWeight">Gross Weight *</label>
+                        <input type="number" id="grossWeight" required min="0" step="0.001">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cha">CHA</label>
+                        <input type="text" id="cha">
+                    </div>
+                    <div class="form-group">
+                        <label for="remarks">Remarks</label>
+                        <input type="text" id="remarks">
+                    </div>
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button type="submit" class="btn btn-success" id="submitBtn">Add Cargo Entry</button>
+                    <button type="button" class="btn" id="cancelEditBtn">Cancel</button>
+                    <button type="button" class="btn" id="finishVesselBtn" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">Finish Vessel</button>
+                    <button type="button" class="btn btn-danger" id="clearAllDataBtn" style="float: right;">Clear All Data</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Status Dashboard -->
+        <div id="vesselStatusDashboard" style="display: none;">
+            <div class="form-section">
+                <div class="form-title">📊 Vessel Status Dashboard</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                    <div class="status-card status-upcoming">
+                        <h3 style="margin-bottom: 10px;">📋 Upcoming Vessels</h3>
+                        <div id="upcomingCount" style="font-size: 32px; font-weight: bold;">0</div>
+                        <div style="font-size: 14px; opacity: 0.8;">Awaiting completion</div>
+                    </div>
+                    <div class="status-card status-running">
+                        <h3 style="margin-bottom: 10px;">🚢 Running Vessels</h3>
+                        <div id="runningCount" style="font-size: 32px; font-weight: bold;">0</div>
+                        <div style="font-size: 14px; opacity: 0.8;">Currently operating</div>
+                    </div>
+                    <div class="status-card status-completed">
+                        <h3 style="margin-bottom: 10px;">✅ Completed Vessels</h3>
+                        <div id="completedCount" style="font-size: 32px; font-weight: bold;">0</div>
+                        <div style="font-size: 14px; opacity: 0.8;">Finished operations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cargoDisplay">
+            <div id="noDataMessage" class="no-data">
+                🚢 No cargo entries found. Add your first entry using the form above.
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
